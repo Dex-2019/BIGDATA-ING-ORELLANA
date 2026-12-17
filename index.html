@@ -13,8 +13,8 @@ body{background:var(--bg);color:var(--tx);font:400 14px/1.5 Inter,system-ui,sans
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,12,16,.92);backdrop-filter:blur(10px);z-index:5}
 h1{font-size:15px;font-weight:700;letter-spacing:.18em}
 h1 span{color:var(--g)}
-nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
-nav button{background:none;border:0;color:var(--mu);font:500 13px Inter;padding:8px 16px;border-radius:9px;cursor:pointer}
+nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--mu);font:500 13px Inter;padding:8px 14px;border-radius:9px;cursor:pointer}
 nav button.on{background:#1b2030;color:var(--tx)}
 #st{font-size:12px;color:var(--mu)}
 main{max-width:1180px;margin:0 auto;padding:24px}
@@ -34,9 +34,11 @@ h2{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
 .gif{display:flex;align-items:center;gap:18px}
 .gif img{width:84px;height:84px}
 .gif p{font-size:15px;font-weight:500}
-input,select,button.b{font:400 13px Inter;background:#0d1016;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none}
-input:focus,select:focus{border-color:var(--v)}
+input,select,button.b,textarea{font:400 13px Inter;background:#0d1016;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none}
+textarea{resize:vertical;min-height:72px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--v)}
 button.b{cursor:pointer;background:var(--v);border-color:var(--v);font-weight:600;color:#0a0c10}
+button.b.sec{background:#1b2030;border-color:var(--line);color:var(--tx)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
 .mnav button{background:var(--card);border:1px solid var(--line);color:var(--tx);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:16px}
@@ -49,7 +51,8 @@ svg path[data-a]:hover{filter:brightness(1.4)}
 .leg span.n{flex:1}
 .x{background:none;border:0;color:var(--mu);cursor:pointer;font-size:16px}
 .x:hover{color:var(--r)}
-.tg{background:none;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:3px 9px;font:500 11px Inter;cursor:pointer}
+.tg{background:none;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:5px 11px;font:500 12px Inter;cursor:pointer}
+.tg.on{background:#1b2030;border-color:var(--v);color:#fff}
 .col h3{display:flex;align-items:center;gap:12px;font-size:14px;margin-bottom:14px}
 .col h3 small{display:block;color:var(--mu);font-weight:400;font-size:11px}
 .goal{background:#0d1016;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
@@ -58,6 +61,11 @@ svg path[data-a]:hover{filter:brightness(1.4)}
 .goal input{width:90px;padding:6px 8px}
 .goal .bar{margin-top:10px}
 .pill{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+tr:hover td{background:#0d1016}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--mu);color:var(--mu)}
 @media(max-width:560px){header{padding:14px}main{padding:14px}}
 </style>
 </head>
@@ -68,6 +76,7 @@ svg path[data-a]:hover{filter:brightness(1.4)}
     <button data-t="dash" class="on">Dashboard</button>
     <button data-t="hab">Hábitos</button>
     <button data-t="met">Metas</button>
+    <button data-t="mis">Misionero Digital</button>
   </nav>
   <div id="st">…</div>
 </header>
@@ -77,7 +86,7 @@ svg path[data-a]:hover{filter:brightness(1.4)}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* ====== 1) PEGA AQUÍ TU CONFIG DE FIREBASE ====== */
+/* ====== CONFIG FIREBASE ====== */
 const firebaseConfig={
   apiKey: "AIzaSyC2yj8LPXlRnND4MfiGl8N3SGjCcdmtJnY",
   authDomain: "bigdata-ing-orellana.firebaseapp.com",
@@ -87,9 +96,9 @@ const firebaseConfig={
   appId: "1:378377136687:web:05468dc1845d49e73cb4da",
   measurementId: "G-3WEZMXT7HX"
 };
-/* ================================================= */
 
 const KEY="bigdata-orellana-v1";
+const MKEY="bigdata-orellana-misionero-v1";
 const PAL=['#22d3a0','#8b7bff','#ffb020','#ff4d6d','#38bdf8','#f472b6','#a3e635','#fb923c','#2dd4bf','#e879f9','#facc15','#60a5fa'];
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const CATS={
@@ -110,25 +119,42 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const mk=(y,m)=>y+'-'+pad(m+1);
-const fmt=n=>Number(n).toLocaleString('es-HN',{maximumFractionDigits:1});
+const fmt=n=>Number(n||0).toLocaleString('es-HN',{maximumFractionDigits:1});
 const id=()=>Math.random().toString(36).slice(2,9);
 
+/* ====== ESTADO ORIGINAL ====== */
 let S={habits:[{id:'h1',name:'Ejercicio',color:PAL[0]},{id:'h2',name:'Lectura',color:PAL[1]},{id:'h3',name:'Estudio',color:PAL[2]},{id:'h4',name:'Agua 2L',color:PAL[4]}],log:{},goals:[]};
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.habits)S=l}catch(e){}
 let tab='dash',view=new Date();view.setDate(1);
 
+/* ====== ESTADO MISIONERO ====== */
+let M={
+  accounts:{instagram:{followers:0,lastUpdate:null},facebook:{followers:0,lastUpdate:null},tiktok:{followers:0,lastUpdate:null}},
+  posts:[],
+  trends:[],
+  ideas:[],
+  calendar:[],
+  library:[]
+};
+try{const m=JSON.parse(localStorage.getItem(MKEY));if(m)M=Object.assign(M,m)}catch(e){}
+let misSub='resumen', misView=new Date(); misView.setDate(1);
+
 /* ---- Firebase ---- */
-let ref=null,tm;
+let ref=null,refM=null,tm,tmM;
 const cloud=!firebaseConfig.apiKey.startsWith('TU_');
 const status=t=>$('#st').textContent=t;
 if(cloud){
   try{
     const db=getFirestore(initializeApp(firebaseConfig));
     ref=doc(db,'bigdata_orellana','estado');
+    refM=doc(db,'bigdata_orellana','misionero');
     onSnapshot(ref,sn=>{
       if(!sn.metadata.hasPendingWrites&&sn.exists()){S=Object.assign({habits:[],log:{},goals:[]},sn.data());localStorage.setItem(KEY,JSON.stringify(S));render()}
       status('☁ Sincronizado');
     },()=>status('⚠ Sin conexión (modo local)'));
+    onSnapshot(refM,sn=>{
+      if(!sn.metadata.hasPendingWrites&&sn.exists()){M=Object.assign(M,sn.data());localStorage.setItem(MKEY,JSON.stringify(M));render()}
+    },()=>{});
   }catch(e){status('⚠ Error Firebase')}
 }else status('Modo local · configura Firebase');
 function save(){
@@ -137,8 +163,14 @@ function save(){
   status('Guardando…');clearTimeout(tm);
   tm=setTimeout(()=>setDoc(ref,JSON.parse(JSON.stringify(S))).then(()=>status('☁ Sincronizado')).catch(()=>status('⚠ No se pudo guardar')),500);
 }
+function saveM(){
+  localStorage.setItem(MKEY,JSON.stringify(M));
+  if(!refM)return;
+  clearTimeout(tmM);
+  tmM=setTimeout(()=>setDoc(refM,JSON.parse(JSON.stringify(M))).catch(()=>{}),500);
+}
 
-/* ---- Helpers ---- */
+/* ---- Helpers originales ---- */
 const daysIn=(y,m)=>new Date(y,m+1,0).getDate();
 const done=(h,y,m)=>((S.log[mk(y,m)]||{})[h]||[]);
 function arc(r,a0,a1){
@@ -149,7 +181,7 @@ function arc(r,a0,a1){
 const gprog=g=>Math.max(0,Math.min(1,g.target>0?g.current/g.target:0));
 const av=k=>`<svg width="52" height="52" viewBox="0 0 48 48" style="flex:none"><defs><radialGradient id="rg${k}" cx="30%" cy="25%"><stop offset="0" stop-color="${CATS[k].c}" stop-opacity=".35"/><stop offset="1" stop-color="#0d1016"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="url(#rg${k})" stroke="${CATS[k].c}" stroke-width="1.5"/><g fill="none" stroke="${CATS[k].c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(6 6) scale(.75)">${CATS[k].i}</g></svg>`;
 
-/* ---- Vistas ---- */
+/* ---- Vistas originales ---- */
 function dash(){
   const t=new Date(),y=t.getFullYear(),m=t.getMonth(),d=t.getDate(),H=S.habits;
   let tot=0,poss=H.length*d;
@@ -235,8 +267,308 @@ function met(){
     <div class="grid g4" style="align-items:start">${col}</div>`;
 }
 
+/* ====== MISIONERO DIGITAL ====== */
+const PLAT=['instagram','facebook','tiktok'];
+const PLATN={instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok'};
+const PLATC={instagram:'#e1306c',facebook:'#1877f2',tiktok:'#00f2ea'};
+const ESTADOS=['idea','preparacion','edicion','listo','programado','publicado'];
+const ESTADON={idea:'Idea',preparacion:'En preparación',edicion:'En edición',listo:'Listo para publicar',programado:'Programado',publicado:'Publicado'};
+
+function tasaInteraccion(p){
+  const v=Number(p.views)||0;
+  if(!v)return 0;
+  return ((Number(p.likes)||0)+(Number(p.comments)||0)+(Number(p.shares)||0)+(Number(p.saves)||0))/v*100;
+}
+function topPosts(n=5){
+  return [...M.posts].filter(p=>Number(p.views)>0).sort((a,b)=>tasaInteraccion(b)-tasaInteraccion(a)).slice(0,n);
+}
+function avg(arr){return arr.length?arr.reduce((s,x)=>s+x,0)/arr.length:0}
+
+function misResumen(){
+  const totalF=PLAT.reduce((s,p)=>s+(Number(M.accounts[p]?.followers)||0),0);
+  const lastUp=PLAT.map(p=>M.accounts[p]?.lastUpdate).filter(Boolean).sort().pop();
+  const last30=M.posts.filter(p=>{
+    if(!p.date)return false;
+    const d=new Date(p.date);const now=new Date();
+    return (now-d)/864e5<=30;
+  });
+  const t30=avg(last30.map(tasaInteraccion));
+  const best=topPosts(5);
+  return `
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card"><h2>Seguidores totales</h2><div class="big">${fmt(totalF)}</div><p class="mu">Suma de las 3 plataformas</p></div>
+    <div class="card"><h2>Publicaciones registradas</h2><div class="big">${M.posts.length}</div><p class="mu">En analítica</p></div>
+    <div class="card"><h2>Tasa interacción (30d)</h2><div class="big" style="color:var(--g)">${t30.toFixed(1)}%</div><p class="mu">Promedio reciente</p></div>
+    <div class="card"><h2>Última actualización</h2><div class="big" style="font-size:20px">${lastUp||'—'}</div><p class="mu">Manual</p></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h2>Seguidores por plataforma</h2>
+    <div class="grid g2">
+      ${PLAT.map(p=>`
+        <div class="goal">
+          <div class="row" style="justify-content:space-between"><b>${PLATN[p]}</b><span class="mu">${M.accounts[p]?.lastUpdate||'Sin actualizar'}</span></div>
+          <div class="big" style="color:${PLATC[p]};font-size:28px">${fmt(M.accounts[p]?.followers||0)}</div>
+          <div class="row" style="margin-top:8px">
+            <input type="number" placeholder="Seguidores" id="f_${p}" value="${M.accounts[p]?.followers||''}" style="width:130px">
+            <button class="b" data-a="upf" data-p="${p}">Actualizar</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <p class="mu" style="margin-top:10px">Ingreso manual. El sistema no simula datos ni se conecta a APIs.</p>
+  </div>
+  <div class="card">
+    <h2>Top 5 publicaciones por tasa de interacción</h2>
+    ${best.length?`<table><thead><tr><th>Título</th><th>Plataforma</th><th>Fecha</th><th>Views</th><th>Interacción</th></tr></thead><tbody>
+      ${best.map(p=>`<tr><td>${esc(p.title||'—')}</td><td><span class="tag" style="border-color:${PLATC[p.platform]};color:${PLATC[p.platform]}">${PLATN[p.platform]}</span></td><td>${p.date||'—'}</td><td>${fmt(p.views)}</td><td><b style="color:var(--g)">${tasaInteraccion(p).toFixed(1)}%</b></td></tr>`).join('')}
+    </tbody></table>`:'<p class="mu">Aún no hay publicaciones registradas en Analítica.</p>'}
+  </div>`;
+}
+
+function misAnalitica(){
+  const byPlat=PLAT.map(p=>{
+    const list=M.posts.filter(x=>x.platform===p);
+    const t=avg(list.map(tasaInteraccion));
+    return `<div class="goal">
+      <div class="row" style="justify-content:space-between"><b>${PLATN[p]}</b><span class="mu">${list.length} publicaciones</span></div>
+      <div class="bar" style="margin-top:8px"><i style="width:${Math.min(t*10,100)}%;background:${PLATC[p]}"></i></div>
+      <p class="mu" style="margin-top:4px">Tasa media: ${t.toFixed(1)}%</p>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <h2>Registrar publicación</h2>
+    <div class="row">
+      <select id="ap_plat">${PLAT.map(p=>`<option value="${p}">${PLATN[p]}</option>`).join('')}</select>
+      <input id="ap_title" placeholder="Título / tema" style="flex:1;min-width:160px">
+      <input id="ap_date" type="date" title="Fecha">
+      <input id="ap_views" type="number" placeholder="Views" style="width:100px">
+      <input id="ap_likes" type="number" placeholder="Likes" style="width:90px">
+      <input id="ap_comments" type="number" placeholder="Coment." style="width:90px">
+      <input id="ap_shares" type="number" placeholder="Compart." style="width:90px">
+      <input id="ap_saves" type="number" placeholder="Guardados" style="width:100px">
+      <button class="b" data-a="ap_add">Agregar</button>
+    </div>
+    <p class="mu" style="margin-top:8px">Fórmula de tasa: (likes + comentarios + compartidos + guardados) / views × 100. No se comparan métricas con definiciones distintas entre plataformas.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>Resumen por plataforma</h2>
+    <div class="grid g2">${byPlat}</div>
+  </div>
+
+  <div class="card">
+    <h2>Publicaciones registradas (${M.posts.length})</h2>
+    ${M.posts.length?`<table><thead><tr><th>Título</th><th>Plataforma</th><th>Fecha</th><th>Views</th><th>Likes</th><th>Com.</th><th>Comp.</th><th>Guard.</th><th>Tasa</th><th></th></tr></thead><tbody>
+      ${[...M.posts].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(p=>`
+        <tr>
+          <td>${esc(p.title||'—')}</td>
+          <td><span class="tag" style="border-color:${PLATC[p.platform]};color:${PLATC[p.platform]}">${PLATN[p.platform]}</span></td>
+          <td>${p.date||'—'}</td>
+          <td>${fmt(p.views)}</td>
+          <td>${fmt(p.likes)}</td>
+          <td>${fmt(p.comments)}</td>
+          <td>${fmt(p.shares)}</td>
+          <td>${fmt(p.saves)}</td>
+          <td><b style="color:var(--g)">${tasaInteraccion(p).toFixed(1)}%</b></td>
+          <td><button class="x" data-a="ap_del" data-i="${p.id}">×</button></td>
+        </tr>
+      `).join('')}
+    </tbody></table>`:'<p class="mu">Aún no has registrado publicaciones.</p>'}
+  </div>`;
+}
+
+function misTendencias(){
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <h2>Registrar tendencia (manual)</h2>
+    <p class="mu" style="margin-bottom:10px">Consulta Google Trends, calendario litúrgico o fuentes públicas y registra aquí la oportunidad. No se inventan datos.</p>
+    <div class="row">
+      <input id="tr_topic" placeholder="Tema (ej. Semana Santa)" style="flex:1;min-width:160px">
+      <input id="tr_source" placeholder="Fuente (Google Trends, Vatican.va…)" style="flex:1;min-width:160px">
+      <input id="tr_date" type="date" title="Fecha detección">
+      <select id="tr_plat"><option value="general">General</option>${PLAT.map(p=>`<option value="${p}">${PLATN[p]}</option>`).join('')}</select>
+      <select id="tr_rel"><option value="alta">Relevancia alta</option><option value="media">Relevancia media</option><option value="baja">Relevancia baja</option></select>
+      <input id="tr_vig" placeholder="Vigencia (ej. hasta abril 2026)" style="width:180px">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="tr_desc" placeholder="Descripción de la tendencia" style="flex:1;min-width:220px">
+      <input id="tr_appr" placeholder="Posible enfoque evangelizador" style="flex:1;min-width:220px">
+      <button class="b" data-a="tr_add">Agregar tendencia</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Tendencias registradas (${M.trends.length})</h2>
+    ${M.trends.length?`<table><thead><tr><th>Tema</th><th>Descripción</th><th>Fuente</th><th>Fecha</th><th>Plataforma</th><th>Relevancia</th><th>Enfoque</th><th>Vigencia</th><th></th></tr></thead><tbody>
+      ${[...M.trends].reverse().map(t=>`<tr>
+        <td><b>${esc(t.topic)}</b></td>
+        <td>${esc(t.desc||'—')}</td>
+        <td>${esc(t.source||'—')}</td>
+        <td>${t.date||'—'}</td>
+        <td>${t.platform==='general'?'General':PLATN[t.platform]||t.platform}</td>
+        <td><span class="tag">${esc(t.relevance)}</span></td>
+        <td>${esc(t.approach||'—')}</td>
+        <td>${esc(t.vigency||'—')}</td>
+        <td><button class="x" data-a="tr_del" data-i="${t.id}">×</button></td>
+      </tr>`).join('')}
+    </tbody></table>`:'<p class="mu">Aún no hay tendencias registradas. Puedes añadir una manualmente arriba.</p>'}
+  </div>`;
+}
+
+/* Plantillas católicas locales para el Estratega (sin API) */
+const TEMAS_CATOLICOS=[
+  {t:'Evangelio del día', tpl:'Reflexión breve sobre el Evangelio de hoy con aplicación práctica.', tags:'#Evangelio #FeCatolica #Dios'},
+  {t:'Virgen María', tpl:'Explicar una advocación mariana y su historia.', tags:'#VirgenMaria #Catolico #Fe'},
+  {t:'Santos', tpl:'Historia breve de un santo y ejemplo de vida.', tags:'#Santos #IglesiaCatolica #Testimonio'},
+  {t:'Liturgia', tpl:'Explicar el sentido de una parte de la Misa.', tags:'#Liturgia #Misa #Catolico'},
+  {t:'Biblia', tpl:'Un pasaje bíblico explicado en 60 segundos.', tags:'#Biblia #PalabraDeDios #Fe'},
+  {t:'Doctrina', tpl:'Responder una duda frecuente sobre la fe católica.', tags:'#DoctrinaCatolica #PreguntasDeFe #Iglesia'},
+  {t:'Calendario litúrgico', tpl:'Anticipar una fecha importante del calendario litúrgico.', tags:'#CalendarioLiturgico #Iglesia #Catolico'}
+];
+
+function misEstratega(){
+  const t=avg(M.posts.map(tasaInteraccion));
+  const best=topPosts(3);
+  const ideas=TEMAS_CATOLICOS.map((x,i)=>`
+    <div class="goal">
+      <div class="row" style="justify-content:space-between;margin:0"><b>${esc(x.t)}</b><button class="b sec" data-a="idea_to_cal" data-t="${esc(x.t)}" data-tpl="${esc(x.tpl)}">→ Calendario</button></div>
+      <p style="margin-top:6px">${esc(x.tpl)}</p>
+      <p class="mu" style="margin-top:4px">${esc(x.tags)}</p>
+    </div>
+  `).join('');
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <h2>Estratega local (sin API)</h2>
+    <p class="mu">Este asistente genera ideas y guiones usando tu historial real de métricas y plantillas católicas. No llama a ninguna IA externa ni genera datos falsos.</p>
+    <div class="goal" style="margin-top:10px">
+      <b>Diagnóstico actual</b>
+      <p class="mu" style="margin-top:4px">Tasa media global: <b style="color:var(--g)">${t.toFixed(1)}%</b> · Publicaciones registradas: <b>${M.posts.length}</b></p>
+      ${best.length?`<p class="mu" style="margin-top:4px">Mejor rendimiento: <b>${esc(best[0].title||'—')}</b> (${tasaInteraccion(best[0]).toFixed(1)}%)</p>`:''}
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>Ideas sugeridas por tema católico</h2>
+    ${ideas}
+  </div>
+
+  <div class="card">
+    <h2>Generador de guion rápido (local)</h2>
+    <div class="row">
+      <input id="eg_tema" placeholder="Tema (ej. La Confesión)" style="flex:1;min-width:180px">
+      <select id="eg_plat">${PLAT.map(p=>`<option value="${p}">${PLATN[p]}</option>`).join('')}</select>
+      <button class="b" data-a="eg_gen">Generar guion base</button>
+    </div>
+    <div id="eg_out" style="margin-top:12px"></div>
+  </div>`;
+}
+
+function misCalendario(){
+  const y=misView.getFullYear(),m=misView.getMonth(),N=daysIn(y,m);
+  const first=new Date(y,m,1).getDay();
+  const cells=[];
+  for(let i=0;i<first;i++)cells.push('<td></td>');
+  for(let d=1;d<=N;d++){
+    const ds=`${y}-${pad(m+1)}-${pad(d)}`;
+    const items=M.calendar.filter(c=>c.date===ds);
+    cells.push(`<td style="height:80px;vertical-align:top">
+      <div class="mu" style="margin-bottom:4px">${d}</div>
+      ${items.map(c=>`<div style="font-size:11px;margin-bottom:3px;padding:3px 5px;border-radius:6px;background:#0d1016;border-left:3px solid ${PLATC[c.platform]||'var(--v)'}">
+        <b>${esc(c.title)}</b><br><span class="mu">${ESTADON[c.status]}</span>
+        <button class="x" style="font-size:12px" data-a="cal_del" data-i="${c.id}">×</button>
+      </div>`).join('')}
+    </td>`);
+    if((first+d)%7===0)cells.push('</tr><tr>');
+  }
+  // rellenar última fila
+  while(cells.length%7!==0)cells.push('<td></td>');
+  const rows=[];for(let i=0;i<cells.length;i+=7)rows.push('<tr>'+cells.slice(i,i+7).join('')+'</tr>');
+
+  return `
+  <div class="mnav"><button data-a="cal_mm" data-v="-1">‹</button><b>${MES[m]} ${y}</b><button data-a="cal_mm" data-v="1">›</button></div>
+  <div class="card" style="margin-bottom:16px">
+    <h2>Nueva entrada en calendario</h2>
+    <div class="row">
+      <input id="ca_title" placeholder="Nombre del contenido" style="flex:1;min-width:160px">
+      <input id="ca_topic" placeholder="Tema" style="width:160px">
+      <select id="ca_plat">${PLAT.map(p=>`<option value="${p}">${PLATN[p]}</option>`).join('')}</select>
+      <select id="ca_format"><option>Reel</option><option>Carrusel</option><option>Video largo</option><option>Historia</option><option>Post</option></select>
+      <input id="ca_date" type="date">
+      <input id="ca_time" type="time" value="19:00">
+      <select id="ca_status">${ESTADOS.map(e=>`<option value="${e}">${ESTADON[e]}</option>`).join('')}</select>
+      <button class="b" data-a="cal_add">Agregar</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <textarea id="ca_script" placeholder="Guion o notas (opcional)" style="min-height:60px"></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Calendario editorial · ${MES[m]} ${y}</h2>
+    <div style="overflow-x:auto">
+      <table style="min-width:700px">
+        <thead><tr>${['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map(d=>`<th>${d}</th>`).join('')}</tr></thead>
+        <tbody>${rows.join('')}</tbody>
+      </table>
+    </div>
+    <p class="mu" style="margin-top:10px">Publicación automática desactivada. Planificación y aprobación manual.</p>
+  </div>`;
+}
+
+function misBiblioteca(){
+  const q=(window.__bibQ||'').toLowerCase();
+  const list=M.ideas.filter(x=>!q||(x.title||'').toLowerCase().includes(q)||(x.topic||'').toLowerCase().includes(q));
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <h2>Biblioteca de contenido</h2>
+    <div class="row">
+      <input id="bib_q" placeholder="Buscar por título o tema…" value="${esc(window.__bibQ||'')}" style="flex:1;min-width:220px">
+      <button class="b sec" data-a="bib_search">Buscar</button>
+    </div>
+    <p class="mu" style="margin-top:8px">Aquí se guardan las ideas generadas desde el Estratega y las publicaciones registradas en Analítica.</p>
+  </div>
+  <div class="card">
+    <h2>Ideas guardadas (${list.length})</h2>
+    ${list.length?`<table><thead><tr><th>Título</th><th>Tema</th><th>Plataforma</th><th>Origen</th><th>Cuándo</th><th></th></tr></thead><tbody>
+      ${[...list].reverse().map(x=>`<tr>
+        <td><b>${esc(x.title)}</b></td>
+        <td>${esc(x.topic||'—')}</td>
+        <td>${x.platform?PLATN[x.platform]:'—'}</td>
+        <td><span class="tag">${esc(x.source||'manual')}</span></td>
+        <td>${x.date||'—'}</td>
+        <td><button class="x" data-a="bib_del" data-i="${x.id}">×</button></td>
+      </tr>`).join('')}
+    </tbody></table>`:'<p class="mu">Sin ideas guardadas. Genera una desde el Estratega.</p>'}
+  </div>`;
+}
+
+function misionero(){
+  const subs={
+    resumen:{n:'Resumen',f:misResumen},
+    analitica:{n:'Analítica',f:misAnalitica},
+    tendencias:{n:'Tendencias',f:misTendencias},
+    estratega:{n:'Estratega IA',f:misEstratega},
+    calendario:{n:'Calendario',f:misCalendario},
+    biblioteca:{n:'Biblioteca',f:misBiblioteca}
+  };
+  const cur=subs[misSub]||subs.resumen;
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 style="margin:0">Misionero Digital</h2>
+      <span class="mu">Modo gratuito · sin APIs externas · datos reales manuales</span>
+    </div>
+  </div>
+  <div class="row" style="margin-bottom:16px;gap:6px;flex-wrap:wrap">
+    ${Object.keys(subs).map(k=>`<button class="tg ${misSub===k?'on':''}" data-a="msub" data-s="${k}">${subs[k].n}</button>`).join('')}
+  </div>
+  ${cur.f()}`;
+}
+
+/* ---- Render ---- */
 function render(){
-  $('#app').innerHTML={dash,hab,met}[tab]();
+  $('#app').innerHTML={dash,hab,met,mis:misionero}[tab]();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
 }
 
@@ -245,6 +577,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;r
 $('#app').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,y=view.getFullYear(),m=view.getMonth();
+  // originales
   if(a=='tg'){
     const k=mk(y,m),L=S.log[k]=S.log[k]||{},arr=L[b.dataset.h]=L[b.dataset.h]||[],d=+b.dataset.d,i=arr.indexOf(d);
     i<0?arr.push(d):arr.splice(i,1);save();render();
@@ -255,11 +588,90 @@ $('#app').addEventListener('click',e=>{
     const t=$('#gt').value.trim(),g=+$('#gm').value,d=$('#gd').value;
     if(!t||!(g>0)||!d){alert('Completa nombre, límite y fecha límite.');return}
     S.goals.push({id:id(),cat:$('#gc').value,title:t,target:g,unit:$('#gu').value.trim(),current:0,deadline:d});save();render();
-  }else if(a=='dg'){if(confirm('¿Eliminar esta meta?')){S.goals=S.goals.filter(g=>g.id!=b.dataset.g);save();render()}}
+  }
+  else if(a=='dg'){if(confirm('¿Eliminar esta meta?')){S.goals=S.goals.filter(g=>g.id!=b.dataset.g);save();render()}}
+
+  // misionero
+  else if(a=='msub'){misSub=b.dataset.s;render()}
+  else if(a=='upf'){
+    const p=b.dataset.p;const v=+document.getElementById('f_'+p).value||0;
+    M.accounts[p]=M.accounts[p]||{};M.accounts[p].followers=v;
+    M.accounts[p].lastUpdate=new Date().toISOString().slice(0,10);
+    saveM();render();
+  }
+  else if(a=='ap_add'){
+    const title=$('#ap_title').value.trim();if(!title){alert('Falta el título');return}
+    M.posts.push({
+      id:id(),
+      platform:$('#ap_plat').value,
+      title,
+      date:$('#ap_date').value||new Date().toISOString().slice(0,10),
+      views:+$('#ap_views').value||0,
+      likes:+$('#ap_likes').value||0,
+      comments:+$('#ap_comments').value||0,
+      shares:+$('#ap_shares').value||0,
+      saves:+$('#ap_saves').value||0
+    });
+    saveM();render();
+  }
+  else if(a=='ap_del'){if(confirm('¿Eliminar publicación?')){M.posts=M.posts.filter(x=>x.id!=b.dataset.i);saveM();render()}}
+  else if(a=='tr_add'){
+    const topic=$('#tr_topic').value.trim();if(!topic){alert('Falta el tema');return}
+    M.trends.push({
+      id:id(),topic,
+      desc:$('#tr_desc').value.trim(),
+      source:$('#tr_source').value.trim(),
+      date:$('#tr_date').value||new Date().toISOString().slice(0,10),
+      platform:$('#tr_plat').value,
+      relevance:$('#tr_rel').value,
+      approach:$('#tr_appr').value.trim(),
+      vigency:$('#tr_vig').value.trim()
+    });
+    saveM();render();
+  }
+  else if(a=='tr_del'){M.trends=M.trends.filter(x=>x.id!=b.dataset.i);saveM();render()}
+
+  else if(a=='idea_to_cal'){
+    M.ideas.push({id:id(),title:b.dataset.t,topic:b.dataset.tpl,platform:'instagram',status:'idea',source:'estratega',date:new Date().toISOString().slice(0,10)});
+    saveM();
+    alert('Idea enviada a Biblioteca. Ahora puedes planificarla en el Calendario.');
+    render();
+  }
+  else if(a=='eg_gen'){
+    const tema=$('#eg_tema').value.trim()||'Evangelio del día';
+    const plat=$('#eg_plat').value;
+    const guion=`GUION (${PLATN[plat]}) — ${tema}\n\n1) Gancho (3s): Pregunta directa o dato impactante sobre "${tema}".\n2) Desarrollo (20-30s): Explica el tema con claridad y cita una fuente (Biblia, Catecismo o enseñanza de la Iglesia).\n3) Aplicación (10s): Un paso concreto para hoy.\n4) Cierre (5s): Invitación breve (seguir, comentar, compartir).\n\nHashtags sugeridos: #FeCatolica #IglesiaCatolica #Evangelio #Dios #Catolico`;
+    $('#eg_out').innerHTML=`<textarea style="min-height:160px">${esc(guion)}</textarea>
+      <div class="row" style="margin-top:8px"><button class="b sec" data-a="eg_save" data-tema="${esc(tema)}" data-plat="${esc(plat)}">Guardar en Biblioteca</button></div>`;
+  }
+  else if(a=='eg_save'){
+    M.ideas.push({id:id(),title:b.dataset.tema,topic:'Guion generado localmente',platform:b.dataset.plat,status:'idea',source:'estratega',date:new Date().toISOString().slice(0,10)});
+    saveM();alert('Guardado en Biblioteca.');render();
+  }
+  else if(a=='cal_mm'){misView=new Date(misView.getFullYear(),misView.getMonth()+ +b.dataset.v,1);render()}
+  else if(a=='cal_add'){
+    const title=$('#ca_title').value.trim(),date=$('#ca_date').value;
+    if(!title||!date){alert('Falta nombre o fecha');return}
+    M.calendar.push({
+      id:id(),title,
+      topic:$('#ca_topic').value.trim(),
+      platform:$('#ca_plat').value,
+      format:$('#ca_format').value,
+      script:$('#ca_script').value.trim(),
+      date,time:$('#ca_time').value,
+      status:$('#ca_status').value
+    });
+    saveM();render();
+  }
+  else if(a=='cal_del'){M.calendar=M.calendar.filter(x=>x.id!=b.dataset.i);saveM();render()}
+  else if(a=='bib_search'){window.__bibQ=$('#bib_q').value.trim();render()}
+  else if(a=='bib_del'){M.ideas=M.ideas.filter(x=>x.id!=b.dataset.i);saveM();render()}
 });
+
 $('#app').addEventListener('change',e=>{
   if(e.target.dataset.a=='up'){const g=S.goals.find(g=>g.id==e.target.dataset.g);if(g){g.current=Math.max(0,+e.target.value||0);save();render()}}
 });
+
 render();
 </script>
 </body>
